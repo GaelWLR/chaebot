@@ -64,6 +64,32 @@ yarn build
 yarn start
 ```
 
+## 🐳 Deployment
+
+The bot runs in a container and only makes outgoing connections: no domain, open port or reverse proxy is needed. The
+server only needs Docker with the Compose plugin.
+
+```bash
+# On the server, as root
+git clone https://github.com/GaelWLR/rpg_bot.git /srv/rpg-bot
+
+# On your computer: send the settings (DISCORD_TOKEN and PREFIX are both required)
+scp .env root@SERVER_IP:/srv/rpg-bot/.env
+
+# On the server
+cd /srv/rpg-bot
+chmod 600 .env
+docker compose up -d --build
+```
+
+- **Update:** `git pull && docker compose up -d --build`
+- **Logs:** `docker compose logs -f`
+- **Restore existing data:** `docker compose cp ./data/. bot:/app/data`, then
+  `docker compose exec -u root bot chown -R node:node /app/data`
+
+Game lists and languages are kept in the `rpg-bot_data` volume. Never run two instances with the same token: both would
+answer every command.
+
 ## 📖 Usage Examples
 
 > **Note**: Examples below use the default prefix `!`. You can customize this prefix in the `.env` file.
