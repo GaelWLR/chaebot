@@ -6,6 +6,7 @@ services:
     image: rpg-bot
     restart: unless-stopped
     init: true
+    mem_limit: 256m
     environment:
       DISCORD_TOKEN: ${DISCORD_TOKEN:?}
       PREFIX: ${PREFIX:?}
