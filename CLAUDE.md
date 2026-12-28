@@ -142,8 +142,8 @@ Located in `src/services/languageStorage.ts`. Provides guild-specific persistent
 ## Technical Notes
 
 - **Persistent storage**: Guild-specific game lists stored in `data/games/` as JSON files
-- **Node version**: v24.11.0 (managed via Volta)
-- **Package manager**: Yarn v4.10.3 (managed via Volta)
+- **Node version**: v26.15.1 (managed via Volta)
+- **Package manager**: Yarn v4.19.0 (managed via Volta)
 - **Build output**: Compiled to `dist/` directory (git-ignored)
 - **Development**: Uses `tsx` for hot reload
 - **Message cleanup**: Bot deletes user command messages automatically

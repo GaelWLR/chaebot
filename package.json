@@ -6,6 +6,7 @@
   "license": "MIT",
   "main": "index.js",
   "type": "module",
+  "packageManager": "yarn@4.19.0",
   "scripts": {
     "build": "tsc",
     "dev": "nodemon src/index.ts",
@@ -15,30 +16,30 @@
   },
   "dependencies": {
     "discord.js": "^14.24.1",
-    "dotenv": "^17.2.3",
-    "i18next": "^26.3.4",
+    "dotenv": "^18.0.10",
+    "i18next": "^27.2.17",
     "lodash": "^4.17.21",
-    "typescript": "^5.9.3"
+    "typescript": "~6.0.3"
   },
   "devDependencies": {
-    "@eslint/js": "^9.38.0",
+    "@eslint/js": "^10.0.1",
     "@types/lodash": "^4.17.20",
-    "@types/node": "^24.9.2",
-    "@typescript-eslint/eslint-plugin": "^8.46.2",
-    "@typescript-eslint/parser": "^8.46.2",
-    "eslint": "^9.38.0",
-    "eslint-config-prettier": "^9.1.2",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "nodemon": "^3.1.10",
     "prettier": "^3.6.2",
     "tsx": "^4.20.6",
-    "typescript-eslint": "^8.46.2"
+    "typescript-eslint": "^8.77.0"
   },
   "resolutions": {
     "@discordjs/rest/undici": "^6.29.1",
     "braces": "^3.0.3"
   },
   "volta": {
-    "node": "24.11.0",
-    "yarn": "4.10.3"
+    "node": "26.15.1",
+    "yarn": "4.19.0"
   }
 }

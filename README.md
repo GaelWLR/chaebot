@@ -31,7 +31,7 @@ A Discord bot for playing RPGs with friends, featuring dice rolling and utility 
 ## 🚀 Installation
 
 ### Prerequisites
-- Node.js v24+ (v20+ minimum)
+- Node.js v26+ (v22.13+ minimum)
 - Yarn v4+
 
 ### Setup
