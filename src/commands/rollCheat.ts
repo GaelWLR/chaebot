@@ -42,8 +42,10 @@ export const rollCheat: Command = {
 
     const modifierText = modifier ? (modifier > 0 ? `+${modifier}` : modifier) : '';
 
-    const rollData = number
-      ? { ...diceService.multipleRoll(type, number, modifier, true), count: number, number }
+    const multipleRoll = number ? diceService.multipleRoll(type, number, modifier, true) : null;
+
+    const rollData = multipleRoll
+      ? { roll: multipleRoll.rolls.join(', '), rollsTotal: multipleRoll.rollsTotal, count: number, number }
       : { roll: diceService.roll(type, modifier, true), count: 1 };
 
     const response = i18n.t('dice_roll', {
