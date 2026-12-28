@@ -1,0 +1,21 @@
+name: rpg-bot
+
+services:
+  bot:
+    build: .
+    image: rpg-bot
+    restart: unless-stopped
+    init: true
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?}
+      PREFIX: ${PREFIX:?}
+    volumes:
+      - data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+
+volumes:
+  data:
