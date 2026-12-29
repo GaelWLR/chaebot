@@ -1,0 +1,17 @@
+{
+  "hp": 300,
+  "lines": {
+    "defeat": {
+      "en": "The dummy loses all its straw.",
+      "fr": "Le mannequin a perdu toute sa paille."
+    },
+    "spawn": {
+      "en": "It does not move, but it is judging you.",
+      "fr": "Il ne bouge pas, mais il vous juge."
+    }
+  },
+  "name": {
+    "en": "The Training Dummy",
+    "fr": "Le Mannequin d'entraînement"
+  }
+}
