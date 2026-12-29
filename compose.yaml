@@ -8,8 +8,15 @@ services:
     init: true
     mem_limit: 256m
     environment:
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
       DISCORD_TOKEN: ${DISCORD_TOKEN:?}
+      OVERLAY_PORT: 3000
+      OVERLAY_TOKEN: ${OVERLAY_TOKEN:-}
       PREFIX: ${PREFIX:?}
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
+    ports:
+      - 127.0.0.1:${OVERLAY_PORT:-3000}:3000
     volumes:
       - data:/app/data
     logging:

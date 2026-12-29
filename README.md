@@ -66,8 +66,9 @@ yarn start
 
 ## 🐳 Deployment
 
-The bot runs in a container and only makes outgoing connections: no domain, open port or reverse proxy is needed. The
-server only needs Docker with the Compose plugin.
+The bot runs in a container: the server only needs Docker with the Compose plugin. Discord and Twitch only use outgoing
+connections. The page of the boss game is published on `127.0.0.1` only, so OBS needs a reverse proxy or an SSH tunnel to
+reach it.
 
 ```bash
 # On the server, as root
@@ -89,8 +90,23 @@ docker compose up -d --build
 - **Restore existing data:** `docker compose cp ./data/. bot:/app/data`, then
   `docker compose exec -u root bot chown -R node:node /app/data`
 
-Game lists and languages are kept in the `rpg-bot_data` volume. Never run two instances with the same token: both would
-answer every command.
+### Boss game
+
+1. Fill in `OVERLAY_TOKEN`, `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` in `.env`. `OVERLAY_PORT` is the port on the
+   server: change it if 3000 is taken.
+2. Start the bot, then authorize Twitch with one account for everything (`both`), or run it once with `bot` and once with
+   `streamer`:
+
+   ```bash
+   docker compose exec bot node dist/features/stream-boss/twitch/authorize.js both
+   docker compose restart bot
+   ```
+
+3. Add `https://YOUR_DOMAIN/overlay?token=OVERLAY_TOKEN` as a browser source in OBS. Without a domain, open a tunnel with
+   `ssh -N -L 3000:127.0.0.1:3000 root@SERVER_IP` and use `http://localhost:3000` instead.
+
+Game lists, languages, fights and Twitch tokens are kept in the `rpg-bot_data` volume. Never run two instances with the
+same token: both would answer every command.
 
 ## 📖 Usage Examples
 

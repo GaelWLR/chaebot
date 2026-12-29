@@ -17,6 +17,8 @@ ENV NODE_ENV=production
 WORKDIR /app
 RUN mkdir data && chown node:node data
 COPY package.json ./
+COPY bosses ./bosses
+COPY overlay ./overlay
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 USER node
