@@ -1,8 +1,8 @@
 import { Message } from 'discord.js';
 
-import { i18n } from '../plugins/index.js';
-import { Command } from '../types/index.js';
-import { ensureSendableChannel, randomEntry } from '../utils/index.js';
+import { i18n } from '../../../core/plugins/index.js';
+import { Command } from '../../../core/types/index.js';
+import { ensureSendableChannel, randomEntry } from '../../../core/utils/index.js';
 
 export const insult: Command = {
   name: 'insult',

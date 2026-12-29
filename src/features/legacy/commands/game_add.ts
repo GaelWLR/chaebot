@@ -1,9 +1,9 @@
 import { Message } from 'discord.js';
 
-import { i18n } from '../plugins/index.js';
+import { i18n } from '../../../core/plugins/index.js';
 import { addGame } from '../services/gameStorage.js';
-import { Command } from '../types/index.js';
-import { ensureSendableChannel } from '../utils/index.js';
+import { Command } from '../../../core/types/index.js';
+import { ensureSendableChannel } from '../../../core/utils/index.js';
 
 export const game_add: Command = {
   name: 'game_add',

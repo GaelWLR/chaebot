@@ -26,17 +26,30 @@ yarn format    # Format code with Prettier
 
 This is a **prefix-based Discord bot** (not slash commands) built with TypeScript and Discord.js v14. The bot uses an event-driven architecture with a custom Client extension.
 
+### Code Layout
+
+- `src/core/`: Discord client, i18n, language storage, dice service, shared utils, and the `commands` and `lang` commands
+- `src/features/rpg/`: `roll`, `cheat` and direct dice notation
+- `src/features/legacy/`: `game*`, `insult`, `rand`
+- `src/features/stream-boss/`: boss game (`boss`, `database`, `overlay`, `twitch`)
+- `src/locales/`: translations of all features
+- `tests/`: same layout as `src/`
+
+**Dependency rule**: a feature can import from `core`, never from another feature, and `core` never imports from a feature. Code needed by two features goes to `core`.
+
+**Feature Interface** (`src/core/types/Feature.ts`): `name`, `commands`, optional `matchCommand(name)` for texts that are not command names (dice notation), optional `start(client)` which returns `{ stop }` or `null`. Features are listed in `src/features/index.ts`. A feature that fails to start is logged and does not stop the others.
+
 ### Bot Initialization Flow
 
-1. **Entry point** (`src/index.ts`): Loads environment config, creates Client instance, registers MessageCreate listener, logs into Discord
-2. **Custom Client** (`src/Client.ts`): Extends Discord.js Client with command Collection and auto-loading functionality
-3. **Required Intents**: `GuildMessages`, `Guilds`, `MessageContent` (configured in Client.ts)
+1. **Entry point** (`src/index.ts`): Loads environment config, creates Client instance with the commands of `core` and of each feature, registers MessageCreate listener, logs into Discord, starts the features
+2. **Custom Client** (`src/core/Client.ts`): Extends Discord.js Client with a Collection of the commands it receives
+3. **Required Intents**: `GuildMessages`, `Guilds`, `MessageContent` (configured in `src/core/Client.ts`)
 
 ### Command System Architecture
 
-**Auto-loading**: All commands are automatically loaded from `src/commands/index.ts` barrel exports into a Collection (Map-like structure) keyed by command name.
+**Auto-loading**: The commands exported by the `commands/index.ts` barrel of `core` and of each feature are loaded into a Collection (Map-like structure) keyed by command name.
 
-**Command Interface** (`src/types/Command.ts`):
+**Command Interface** (`src/core/types/Command.ts`):
 ```typescript
 {
   name: string;
@@ -69,8 +82,8 @@ This is a **prefix-based Discord bot** (not slash commands) built with TypeScrip
 
 ### Creating New Commands
 
-1. Create file in `src/commands/` implementing Command interface
-2. Add export to `src/commands/index.ts` barrel
+1. Create file in `src/features/<feature>/commands/` implementing Command interface
+2. Add export to the `index.ts` barrel of that folder
 3. Command is automatically loaded on bot startup
 4. Use i18n for user-facing strings: `i18next.t('key')`
 5. Handle errors gracefully - they're caught by executeCommand wrapper
@@ -79,7 +92,7 @@ This is a **prefix-based Discord bot** (not slash commands) built with TypeScrip
 
 ### Dice Service
 
-Located in `src/services/dice.ts`. Provides stateless dice rolling functionality.
+Located in `src/core/services/dice.ts`. Provides stateless dice rolling functionality.
 
 **Dice Notation Regex**: `/^(\d*)?(d\d+)([+-]\d+)?$/g`
 - Captures: quantity (optional), die type (d4-d100), modifier (optional)
@@ -89,7 +102,7 @@ Located in `src/services/dice.ts`. Provides stateless dice rolling functionality
 
 ### Game Storage Service
 
-Located in `src/services/gameStorage.ts`. Provides guild-specific persistent file storage for game lists.
+Located in `src/features/legacy/services/gameStorage.ts`. Provides guild-specific persistent file storage for game lists.
 
 **Storage Details**:
 - **Location**: `data/games/{guildId}.json` (git-ignored)
@@ -105,7 +118,7 @@ Located in `src/services/gameStorage.ts`. Provides guild-specific persistent fil
 
 ### Language Storage Service
 
-Located in `src/services/languageStorage.ts`. Provides guild-specific persistent language preferences.
+Located in `src/core/services/languageStorage.ts`. Provides guild-specific persistent language preferences.
 
 **Storage Details**:
 - **Location**: `data/languages/{guildId}.json` (git-ignored)
@@ -126,7 +139,7 @@ Located in `src/services/languageStorage.ts`. Provides guild-specific persistent
 - **Guild-specific language**: Each server can configure its preferred language via `lang` command
 - **Dynamic switching**: Language is loaded per-guild before each command execution
 - **Translations**: `src/locales/cs.ts`, `src/locales/de.ts`, `src/locales/en.ts`, `src/locales/es.ts`, `src/locales/fr.ts`, `src/locales/it.ts`, `src/locales/nl.ts`, `src/locales/pl.ts`, `src/locales/pt.ts`, `src/locales/sv.ts`
-- **Configuration**: `src/plugins/i18n.ts`
+- **Configuration**: `src/core/plugins/i18n.ts`
 - **Usage**: `i18next.t('translation.key', { variable: value })`
 - **Multilingual commands**: Commands include descriptions in multiple languages (at minimum English and French)
 - Supports pluralization for context-aware translations

@@ -160,6 +160,13 @@ yarn format
 
 ## 📝 Architecture
 
-The bot uses a prefix-based command architecture (not slash commands). Commands are automatically loaded from the `src/commands/` folder and registered in a Collection.
+The bot uses a prefix-based command architecture (not slash commands). The code is split by feature:
+
+- `src/core/`: Discord client, languages and shared tools, with the `commands` and `lang` commands
+- `src/features/rpg/`: dice rolls
+- `src/features/legacy/`: random games, `insult` and `rand`
+- `src/features/stream-boss/`: boss game for Twitch, with its overlay
+
+A feature can use `core`, never another feature.
 
 For more details on the architecture, see [CLAUDE.md](./CLAUDE.md).

@@ -1,9 +1,9 @@
 import { Message } from 'discord.js';
 
-import { i18n } from '../plugins/index.js';
-import diceService from '../services/dice.js';
-import { Command } from '../types/index.js';
-import { ensureSendableChannel } from '../utils/index.js';
+import { i18n } from '../../../core/plugins/index.js';
+import diceService from '../../../core/services/dice.js';
+import { Command } from '../../../core/types/index.js';
+import { ensureSendableChannel } from '../../../core/utils/index.js';
 
 export const roll: Command = {
   name: 'roll',
