@@ -1,9 +1,9 @@
-name: twicord-rpg-bot
+name: chaebot
 
 services:
   bot:
     build: .
-    image: twicord-rpg-bot
+    image: chaebot
     restart: unless-stopped
     init: true
     mem_limit: 256m

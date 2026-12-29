@@ -1,4 +1,4 @@
-# 🎲 Twicord RPG Bot
+# 🎲 ChaeBot
 
 A Discord bot for playing RPGs with friends, featuring dice rolling and utility commands.
 
@@ -39,7 +39,7 @@ A Discord bot for playing RPGs with friends, featuring dice rolling and utility 
 1. **Clone the project and install dependencies**
 ```bash
 git clone <repository-url>
-cd twicord-rpg-bot
+cd chaebot
 yarn install
 ```
 
@@ -71,13 +71,13 @@ server only needs Docker with the Compose plugin.
 
 ```bash
 # On the server, as root
-git clone https://github.com/GaelWLR/twicord-rpg-bot.git /srv/twicord-rpg-bot
+git clone https://github.com/GaelWLR/chaebot.git /srv/chaebot
 
 # On your computer: send the settings (DISCORD_TOKEN and PREFIX are both required)
-scp .env root@SERVER_IP:/srv/twicord-rpg-bot/.env
+scp .env root@SERVER_IP:/srv/chaebot/.env
 
 # On the server
-cd /srv/twicord-rpg-bot
+cd /srv/chaebot
 chmod 600 .env
 docker compose up -d --build
 ```
