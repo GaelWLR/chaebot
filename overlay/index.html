@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Boss overlay</title>
+    <style>
+      :root {
+        --blood: #e23b3b;
+        --gold: #ffc93c;
+        --ink: #20141a;
+        --life: #57c84d;
+        --paper: #fff6e3;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        background: transparent;
+        color: var(--paper);
+        font-family: 'Arial Black', Impact, sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+      }
+
+      body > * {
+        position: absolute;
+      }
+
+      .outlined {
+        -webkit-text-stroke: 1.4vmin var(--ink);
+        paint-order: stroke fill;
+      }
+
+      #bar {
+        bottom: 3vmin;
+        left: 4vmin;
+        opacity: 0;
+        right: 4vmin;
+        transform: translateY(100%);
+        transition:
+          opacity 0.4s,
+          transform 0.4s;
+        z-index: 3;
+      }
+
+      .fighting #bar {
+        opacity: 1;
+        transform: none;
+      }
+
+      #bar header {
+        display: flex;
+        font-size: 5vmin;
+        gap: 3vmin;
+        justify-content: space-between;
+        line-height: 1.3;
+      }
+
+      #name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #track {
+        background: var(--ink);
+        border: 0.7vmin solid var(--ink);
+        border-radius: 1.6vmin;
+        height: 4vmin;
+        overflow: hidden;
+        position: relative;
+      }
+
+      #track div {
+        border-radius: 1vmin;
+        inset: 0;
+        position: absolute;
+        transform-origin: left;
+      }
+
+      #trail {
+        background: var(--paper);
+        transition: transform 0.7s 0.25s;
+      }
+
+      #life {
+        background: var(--life);
+        transition:
+          background 0.4s,
+          transform 0.15s;
+      }
+
+      .enraged #life {
+        background: var(--blood);
+      }
+
+      #stage {
+        inset: 0;
+      }
+
+      #boss {
+        bottom: 16vmin;
+        height: min(60vmin, 46vw);
+        left: 70%;
+        opacity: 0;
+        position: absolute;
+        transform: translate(20%, 0) scale(0.4);
+        transform-origin: bottom;
+        transition:
+          opacity 0.18s,
+          transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
+        width: min(60vmin, 46vw);
+      }
+
+      .fighting #boss {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      #boss img {
+        display: block;
+        filter: drop-shadow(0 0 1.5vmin rgb(0 0 0 / 55%));
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom;
+        width: 100%;
+      }
+
+      .enraged #boss img {
+        filter: drop-shadow(0 0 3vmin var(--blood)) sepia(0.5) saturate(3) hue-rotate(-35deg);
+      }
+
+      #title {
+        font-size: 9vmin;
+        left: 4vmin;
+        line-height: 1.1;
+        opacity: 0;
+        right: 4vmin;
+        text-align: center;
+        top: 5vmin;
+        transform: scale(0.6);
+        transition:
+          opacity 0.2s,
+          transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
+        z-index: 4;
+      }
+
+      .titled #title {
+        opacity: 1;
+        transform: none;
+      }
+
+      #title small {
+        display: -webkit-box;
+        font-size: 4.5vmin;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .viewer {
+        bottom: 16vmin;
+        left: 26%;
+        transform-origin: bottom;
+        width: min(32vmin, 25vw);
+        z-index: 2;
+      }
+
+      .viewer svg {
+        display: block;
+        filter: drop-shadow(0 0 1.5vmin rgb(0 0 0 / 55%));
+        overflow: visible;
+        width: 100%;
+      }
+
+      .viewer #weapon {
+        transform-box: view-box;
+        transform-origin: 126px 158px;
+      }
+
+      .no-avatars #avatar {
+        display: none;
+      }
+
+      .no-avatars #face {
+        display: inline;
+      }
+
+      .viewer span {
+        bottom: 100%;
+        font-size: 5vmin;
+        left: 50%;
+        max-width: 34vw;
+        overflow: hidden;
+        padding: 1vmin;
+        position: absolute;
+        text-overflow: ellipsis;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+
+      .hit {
+        font-size: 6vmin;
+        left: 70%;
+        padding: 1vmin;
+        top: 12vmin;
+        white-space: nowrap;
+        z-index: 4;
+      }
+
+      .hit.support {
+        top: 24vmin;
+      }
+
+      .hit b {
+        color: var(--gold);
+        font-size: 1.6em;
+      }
+
+      .hit.critical b {
+        color: var(--blood);
+        font-size: 2.2em;
+      }
+
+      .slash {
+        background: linear-gradient(90deg, transparent, var(--paper) 30%, var(--gold) 70%, transparent);
+        bottom: calc(16vmin + min(30vmin, 23vw));
+        clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
+        height: 5vmin;
+        left: 70%;
+        width: 80vmin;
+        z-index: 3;
+      }
+
+      .critical.slash {
+        height: 9vmin;
+        width: 110vmin;
+      }
+
+      .bit {
+        height: 3vmin;
+        left: 70%;
+        top: 50vmin;
+        width: 2vmin;
+        z-index: 5;
+      }
+
+      .idle-view > :not(#bar) {
+        display: none;
+      }
+
+      .idle-view #bar {
+        bottom: 6vh;
+        left: 2vw;
+        opacity: 0;
+        right: 2vw;
+        transform: none;
+      }
+
+      .idle-view.active:not(.fighting) #bar {
+        opacity: 1;
+      }
+
+      .idle-view #bar header {
+        -webkit-text-stroke-width: min(7vh, 1.2vw);
+        font-size: min(36vh, 6vw);
+        gap: 3vw;
+      }
+
+      .idle-view #track {
+        border-radius: min(14vh, 2.4vw);
+        border-width: min(5vh, 0.8vw);
+        height: min(28vh, 5vw);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="boss"><img id="image" alt="" /></div>
+    </div>
+    <div id="title" class="outlined"></div>
+    <section id="bar">
+      <header class="outlined"><span id="name"></span><span id="hp"></span></header>
+      <div id="track">
+        <div id="trail"></div>
+        <div id="life"></div>
+      </div>
+    </section>
+
+    <script type="module">
+      const ATTACK_MS = 850;
+      const AVATAR_TIMEOUT_MS = 1000;
+      const DEFEATED_MS = 6000;
+      const ENTRANCE_MS = 300;
+      const IDLE_MS = 2000;
+      const IMPACT_MS = 400;
+      const LEADER_SCALE = 1.5;
+      const MAX_PENDING = 10;
+      const MAX_VIEWERS = 3;
+      const RECONNECT_MS = 3000;
+      const ROW_SIZE = 5;
+      const STARTED_MS = 4000;
+      const SUPPORT_MS = 2200;
+
+      const avatars = new Map();
+      const $ = (id) => document.getElementById(id);
+      const { classList } = document.body;
+      const queue = [];
+      let failedAvatars = 0;
+      let idleTimer;
+      let playing = false;
+      let titleTimer;
+      let viewerDrawing;
+
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const add = (className, ...children) => {
+        const element = document.createElement('div');
+
+        element.className = className;
+        element.append(...children);
+        document.body.append(element);
+
+        return element;
+      };
+
+      const animate = (element, keyframes, { delay = 0, duration, ...options }) => {
+        element.animate(keyframes, { delay, duration, fill: 'both', ...options });
+        setTimeout(() => element.remove(), delay + duration);
+      };
+
+      const render = (state) => {
+        classList.toggle('active', Boolean(state));
+        classList.toggle('enraged', Boolean(state?.enraged));
+
+        if (!state) {
+          classList.remove('fighting', 'titled');
+
+          return;
+        }
+
+        if ($('image').getAttribute('src') !== state.image) {
+          $('image').src = state.image;
+        }
+
+        $('hp').textContent = `${state.hp}/${state.maxHp}`;
+        $('life').style.transform = $('trail').style.transform = `scaleX(${state.hp / state.maxHp})`;
+        $('name').textContent = state.name;
+      };
+
+      const showTitle = (title, ...subtitles) => {
+        const lines = subtitles.filter(Boolean).map((subtitle) => {
+          const small = document.createElement('small');
+
+          small.textContent = subtitle;
+
+          return small;
+        });
+
+        clearTimeout(titleTimer);
+        $('title').replaceChildren(title, ...lines);
+        classList.add('titled');
+      };
+
+      const loadAvatar = (path) => {
+        if (!avatars.has(path)) {
+          const image = new Image();
+
+          image.src = `${path}${location.search}&retry=${failedAvatars}`;
+          avatars.set(
+            path,
+            image.decode().then(
+              () => image.src,
+              () => {
+                avatars.delete(path);
+                failedAvatars++;
+
+                return null;
+              },
+            ),
+          );
+        }
+
+        return Promise.race([avatars.get(path), sleep(AVATAR_TIMEOUT_MS)]);
+      };
+
+      const loadAvatars = (paths) => Promise.all(paths.map((path) => (path ? loadAvatar(path) : null)));
+
+      const loadViewer = async () => {
+        if (viewerDrawing) {
+          return;
+        }
+
+        try {
+          const response = await fetch('/overlay/viewer.svg');
+
+          if (response.ok) {
+            const { documentElement } = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
+
+            viewerDrawing = documentElement instanceof SVGSVGElement ? documentElement : undefined;
+          }
+        } catch (error) {
+          console.error('Viewer drawing not loaded', error);
+        }
+      };
+
+      const getTint = (text, index) => {
+        const hash = [...text].reduce((total, letter) => (total * 31 + letter.codePointAt(0)) % 360, 7);
+
+        return `hsl(${hash + index * 67} 70% 55%)`;
+      };
+
+      const showViewer = ({
+        avatar,
+        displayName,
+        index,
+        named = true,
+        scale = 0.85 ** Math.floor(index / ROW_SIZE),
+      }) => {
+        const name = document.createElement('span');
+        const viewer = add('viewer');
+        const drawing = viewerDrawing?.cloneNode(true);
+        const column = index % ROW_SIZE;
+        const row = Math.floor(index / ROW_SIZE);
+        const delay = column * 40 + row * 60;
+
+        name.className = 'outlined';
+        name.textContent = named && !index ? displayName : '';
+        viewer.append(name);
+        viewer.style.scale = scale;
+        viewer.style.translate = `${column * -9 - row * 3}vmin ${row * -9}vmin`;
+        viewer.style.zIndex = 2 - row;
+        viewer.style.setProperty('--tint', getTint(displayName, index));
+
+        if (drawing) {
+          viewer.append(drawing);
+
+          if (avatar) {
+            drawing.querySelector('#avatar image')?.setAttribute('href', avatar);
+            drawing.querySelector('#avatar')?.removeAttribute('display');
+            drawing.querySelector('#face')?.setAttribute('display', 'none');
+          }
+
+          drawing
+            .querySelector('#weapon')
+            ?.animate(
+              [
+                { transform: 'none' },
+                { easing: 'ease-in', offset: 0.65, transform: 'rotate(-75deg)' },
+                { offset: 0.85, transform: 'rotate(60deg)' },
+                { transform: 'none' },
+              ],
+              { delay, duration: IMPACT_MS * 1.2 },
+            );
+        }
+
+        animate(
+          viewer,
+          [
+            { opacity: 0, transform: `translate(calc(-50% - 30vw), 0) rotate(0)` },
+            { offset: 0.2, opacity: 1, transform: `translate(-50%, -7vmin) rotate(-8deg)` },
+            { offset: 0.42, transform: `translate(calc(-50% + 17vw), 0) rotate(12deg)` },
+            { offset: 0.6, opacity: 1, transform: `translate(calc(-50% + 15vw), 0) rotate(0)` },
+            { opacity: 0, transform: `translate(calc(-50% - 30vw), 0) rotate(0)` },
+          ],
+          { delay, duration: 950 },
+        );
+      };
+
+      const showHit = ({ combo, damage, label, outcome }, className = '') => {
+        const amount = document.createElement('b');
+        const strength = outcome === 'critical' ? 3 : 1;
+        const offset = Math.random() * 30 - 15;
+
+        amount.textContent = outcome === 'miss' ? label : `-${damage}${combo ? ' combo' : ''}`;
+
+        const hit = add(`hit outlined ${outcome} ${className}`, amount);
+
+        animate(
+          hit,
+          [
+            { opacity: 0, transform: `translate(calc(-50% + ${offset}vmin), 6vmin) scale(0.5)` },
+            { offset: 0.15, opacity: 1, transform: `translate(calc(-50% + ${offset}vmin), 0) scale(1.15)` },
+            { offset: 0.7, opacity: 1, transform: `translate(calc(-50% + ${offset}vmin), -4vmin)` },
+            { opacity: 0, transform: `translate(calc(-50% + ${offset}vmin), -12vmin)` },
+          ],
+          { duration: 1500 },
+        );
+
+        if (outcome === 'miss') {
+          $('image').animate(
+            [
+              { transform: 'none' },
+              { offset: 0.35, transform: 'translate(9vmin, 0) rotate(8deg)' },
+              { transform: 'none' },
+            ],
+            { duration: 400, easing: 'ease-out' },
+          );
+
+          return;
+        }
+
+        const angle = (Math.random() > 0.5 ? 1 : -1) * (20 + Math.random() * 30);
+
+        animate(
+          add(outcome === 'critical' ? 'slash critical' : 'slash'),
+          [
+            { transform: `translate(-50%, 0) rotate(${angle}deg) scaleX(0)` },
+            { offset: 0.4, transform: `translate(-50%, 0) rotate(${angle}deg) scaleX(1)` },
+            { opacity: 0, transform: `translate(-50%, 0) rotate(${angle}deg) scale(1.1, 0)` },
+          ],
+          { duration: 320 },
+        );
+        $('image').animate(
+          [
+            { filter: 'brightness(4)', transform: 'none' },
+            { transform: `translate(${4 * strength}vmin, 0) rotate(${3 * strength}deg)` },
+            { transform: `translate(${-3 * strength}vmin, 0) rotate(${-2 * strength}deg)` },
+            { transform: `translate(${1.5 * strength}vmin, 0)` },
+            { transform: 'none' },
+          ],
+          { duration: 380 },
+        );
+
+        if (label) {
+          showTitle(label);
+          titleTimer = setTimeout(() => classList.remove('titled'), 900);
+        }
+      };
+
+      const explode = () => {
+        const colors = ['--blood', '--gold', '--life', '--paper'];
+
+        for (let i = 0; i < 48; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const bit = add('bit');
+          const distance = 25 + Math.random() * 55;
+
+          bit.style.background = `var(${colors[i % colors.length]})`;
+          animate(
+            bit,
+            [
+              { transform: 'translate(-50%, 0)' },
+              {
+                opacity: 0,
+                transform: `translate(${Math.cos(angle) * distance}vmin, ${Math.sin(angle) * distance + 30}vmin) rotate(${angle * 400}deg)`,
+              },
+            ],
+            { duration: 1400 + Math.random() * 900, easing: 'cubic-bezier(0.1, 0.7, 0.5, 1)' },
+          );
+        }
+      };
+
+      const enter = async () => {
+        const entering = !classList.contains('fighting');
+
+        classList.add('fighting');
+
+        if (entering) {
+          await sleep(ENTRANCE_MS);
+        }
+      };
+
+      const players = {
+        attack: async ({ attack, state }, count = 1) => {
+          const heads = await loadAvatars(attack.avatars ?? [attack.avatar]);
+
+          await enter();
+
+          for (let i = Math.min(count, MAX_VIEWERS) - 1; i >= 0; i--) {
+            showViewer({ avatar: heads[i], displayName: attack.displayName, index: i });
+          }
+
+          await sleep(IMPACT_MS);
+          render(state);
+          showHit(attack);
+          await sleep(ATTACK_MS - IMPACT_MS);
+        },
+        defeated: async ({ combo, finisher, label, line, participants, state }) => {
+          render(state);
+          classList.add('fighting');
+          document.querySelectorAll('.hit').forEach((hit) => hit.remove());
+          showTitle(label, `${finisher} · ${line}`, participants, combo);
+          explode();
+
+          const death = $('image').animate(
+            [
+              { transform: 'none' },
+              { offset: 0.3, transform: 'rotate(-12deg) scale(1.1)' },
+              { filter: 'grayscale(1)', opacity: 0, transform: 'translateY(40vmin) rotate(100deg) scale(0.5)' },
+            ],
+            { duration: 1600, easing: 'ease-in', fill: 'forwards' },
+          );
+
+          await sleep(DEFEATED_MS);
+          render(null);
+          await sleep(400);
+          death.cancel();
+        },
+        started: async ({ line, state }) => {
+          render(state);
+          await $('image')
+            .decode()
+            .catch(() => {});
+          classList.add('fighting');
+          showTitle(state.name, line);
+          await sleep(STARTED_MS);
+          classList.remove('titled');
+        },
+        state: async (state) => render(state),
+        support: async ({ state, support: { avatar, characters, critical, damage, displayName, label, type } }) => {
+          const heads = await loadAvatars([avatar]);
+
+          await enter();
+          showTitle(label, displayName);
+
+          for (let i = characters - 1; i >= 0; i--) {
+            showViewer({
+              avatar: heads[i],
+              displayName,
+              index: i,
+              named: false,
+              ...(type === 'raid' && !i && { scale: LEADER_SCALE }),
+            });
+          }
+
+          await sleep(IMPACT_MS);
+          render(state);
+
+          if (damage) {
+            showHit({ damage, outcome: critical ? 'critical' : 'hit' }, 'support');
+          }
+
+          await sleep(SUPPORT_MS - IMPACT_MS);
+          classList.remove('titled');
+        },
+      };
+
+      const merge = () => {
+        if (queue.filter(({ type }) => type === 'attack').length <= MAX_PENDING) {
+          return;
+        }
+
+        const index = queue.findIndex(({ type }, i) => type === 'attack' && queue[i + 1]?.type === 'attack');
+
+        if (index < 0) {
+          return;
+        }
+
+        const [first, second] = queue.slice(index, index + 2);
+        const count = (first.count ?? 1) + 1;
+
+        second.count = count;
+        second.data = {
+          attack: {
+            avatars: [first, second]
+              .flatMap(({ data: { attack } }) => attack.avatars ?? [attack.avatar])
+              .slice(0, MAX_VIEWERS),
+            combo: false,
+            damage: first.data.attack.damage + second.data.attack.damage,
+            displayName: `×${count}`,
+            label: null,
+            outcome: 'hit',
+          },
+          state: second.data.state,
+        };
+        queue.splice(index, 1);
+      };
+
+      const play = async () => {
+        if (playing) {
+          return;
+        }
+
+        playing = true;
+        clearTimeout(idleTimer);
+
+        while (queue.length) {
+          const { count, data, type } = queue.shift();
+
+          await players[type](data, count);
+        }
+
+        playing = false;
+        idleTimer = setTimeout(() => classList.remove('fighting'), IDLE_MS);
+      };
+
+      const connect = () => {
+        const source = new EventSource(`/overlay/events${location.search}`);
+
+        source.addEventListener('open', loadViewer);
+        source.addEventListener('error', () => {
+          if (source.readyState === EventSource.CLOSED) {
+            setTimeout(connect, RECONNECT_MS);
+          }
+        });
+
+        source.addEventListener('avatars', ({ data }) => {
+          classList.toggle('no-avatars', !JSON.parse(data).enabled);
+        });
+
+        for (const type of Object.keys(players)) {
+          source.addEventListener(type, ({ data }) => {
+            if (type === 'state') {
+              queue.length = 0;
+              classList.remove('no-avatars');
+            }
+
+            const event = { data: JSON.parse(data), type };
+            const avatar = event.data?.[type]?.avatar;
+
+            if (avatar) {
+              loadAvatar(avatar);
+            }
+
+            queue.push(event);
+            merge();
+            play();
+          });
+        }
+      };
+
+      classList.toggle('idle-view', new URLSearchParams(location.search).get('view') === 'idle');
+      connect();
+    </script>
+  </body>
+</html>

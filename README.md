@@ -1,4 +1,4 @@
-# 🎲 RPG Bot
+# 🎲 ChaeBot
 
 A Discord bot for playing RPGs with friends, featuring dice rolling and utility commands.
 
@@ -31,7 +31,7 @@ A Discord bot for playing RPGs with friends, featuring dice rolling and utility 
 ## 🚀 Installation
 
 ### Prerequisites
-- Node.js v24+ (v20+ minimum)
+- Node.js v26+ (v22.13+ minimum)
 - Yarn v4+
 
 ### Setup
@@ -39,7 +39,7 @@ A Discord bot for playing RPGs with friends, featuring dice rolling and utility 
 1. **Clone the project and install dependencies**
 ```bash
 git clone <repository-url>
-cd rpg_bot
+cd chaebot
 yarn install
 ```
 
@@ -66,29 +66,55 @@ yarn start
 
 ## 🐳 Deployment
 
-The bot runs in a container and only makes outgoing connections: no domain, open port or reverse proxy is needed. The
-server only needs Docker with the Compose plugin.
+The bot runs in a container: the server only needs Docker with the Compose plugin. Discord and Twitch only use outgoing
+connections. The page of the boss game is only reachable from the server itself and from the `web` Docker network, where a
+reverse proxy finds it at `chaebot:3000`. Create this network once if it does not exist: `docker network create web`.
 
 ```bash
 # On the server, as root
-git clone https://github.com/GaelWLR/rpg_bot.git /srv/rpg-bot
+git clone https://github.com/GaelWLR/chaebot.git /srv/chaebot
 
 # On your computer: send the settings (DISCORD_TOKEN and PREFIX are both required)
-scp .env root@SERVER_IP:/srv/rpg-bot/.env
+scp .env root@SERVER_IP:/srv/chaebot/.env
 
 # On the server
-cd /srv/rpg-bot
+cd /srv/chaebot
 chmod 600 .env
 docker compose up -d --build
 ```
 
 - **Update:** `git pull && docker compose up -d --build`
 - **Logs:** `docker compose logs -f`
+- **Move from the former `rpg-bot` project:** run `docker compose down` in `/srv/rpg-bot` before starting this one. The
+  existing `rpg-bot_data` volume is reused.
 - **Restore existing data:** `docker compose cp ./data/. bot:/app/data`, then
   `docker compose exec -u root bot chown -R node:node /app/data`
 
-Game lists and languages are kept in the `rpg-bot_data` volume. Never run two instances with the same token: both would
-answer every command.
+### Boss game
+
+1. Fill in `OVERLAY_TOKEN`, `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` in `.env`. `OVERLAY_PORT` is the port on the
+   server: change it if 3000 is taken.
+2. Start the bot, then authorize Twitch with one account for everything (`both`), or run it once with `bot` and once with
+   `streamer`:
+
+   ```bash
+   docker compose exec bot node dist/features/stream-boss/twitch/authorize.js both
+   docker compose restart bot
+   ```
+
+3. Point a domain to the bot. With Caddy in a container of the `web` network:
+
+   ```caddyfile
+   boss.example.com {
+   	reverse_proxy chaebot:3000
+   }
+   ```
+
+4. Add `https://YOUR_DOMAIN/overlay?token=OVERLAY_TOKEN` as a browser source in OBS. Without a domain, open a tunnel with
+   `ssh -N -L 3000:127.0.0.1:3000 root@SERVER_IP` and use `http://localhost:3000` instead.
+
+Game lists, languages, fights and Twitch tokens are kept in the `rpg-bot_data` volume. Never run two instances with the
+same token: both would answer every command.
 
 ## 📖 Usage Examples
 
@@ -158,6 +184,13 @@ yarn format
 
 ## 📝 Architecture
 
-The bot uses a prefix-based command architecture (not slash commands). Commands are automatically loaded from the `src/commands/` folder and registered in a Collection.
+The bot uses a prefix-based command architecture (not slash commands). The code is split by feature:
+
+- `src/core/`: Discord client, languages and shared tools, with the `commands` and `lang` commands
+- `src/features/rpg/`: dice rolls
+- `src/features/legacy/`: random games, `insult` and `rand`
+- `src/features/stream-boss/`: boss game for Twitch, with its overlay
+
+A feature can use `core`, never another feature.
 
 For more details on the architecture, see [CLAUDE.md](./CLAUDE.md).

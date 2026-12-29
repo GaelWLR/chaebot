@@ -1,5 +1,7 @@
 *
 !.yarnrc.yml
+!bosses
+!overlay
 !package.json
 !src
 !tsconfig.json
