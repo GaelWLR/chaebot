@@ -14,9 +14,32 @@
     <image x="52" y="18" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar-shape)" />
     <circle cx="110" cy="76" r="58" fill="none" />
   </g>
+  <path id="swoosh" d="M76 22 A145 145 0 0 1 265 198 A205 205 0 0 0 76 22 Z" fill="#fff6e3" opacity="0" stroke="none" />
   <g id="weapon">
-    <path d="M168 158 L214 70 L228 60 L228 78 L182 166 Z" fill="#e8eef2" />
-    <path d="M154 150 L190 170" fill="none" stroke="#20141a" stroke-width="15" />
+    <g id="axe" display="none">
+      <path d="M154 204 L217 64" fill="none" stroke-width="21" />
+      <path d="M154 204 L217 64" fill="none" stroke="#9a6238" stroke-width="8" />
+      <path d="M215 68 Q234 70 252 54 Q266 100 228 138 Q220 114 198 104 Z" fill="#e8eef2" />
+    </g>
+    <g id="bow" display="none">
+      <path id="string" d="M160 104 L160 172 L160 240" fill="none" stroke-width="4" />
+      <path d="M160 104 Q206 172 160 240" fill="none" stroke-width="20" />
+      <path d="M160 104 Q206 172 160 240" fill="none" stroke="#9a6238" stroke-width="8" />
+      <g id="arrow">
+        <path d="M162 172 H236" fill="none" stroke-width="8" />
+        <path d="M232 158 L262 172 L232 186 Z" fill="#e8eef2" stroke-width="7" />
+        <path d="M158 160 L178 172 L158 184" fill="none" stroke="#d13b3b" stroke-width="7" />
+      </g>
+    </g>
+    <g id="spear" display="none">
+      <path d="M92 198 L254 142" fill="none" stroke-width="19" />
+      <path d="M92 198 L254 142" fill="none" stroke="#9a6238" stroke-width="7" />
+      <path d="M244 146 L258 126 L306 124 L267 153 Z" fill="#e8eef2" />
+    </g>
+    <g id="sword">
+      <path d="M168 158 L214 70 L228 60 L228 78 L182 166 Z" fill="#e8eef2" />
+      <path d="M154 150 L190 170" fill="none" stroke-width="15" />
+    </g>
     <path d="M126 158 L166 172" fill="none" stroke-width="27" />
     <path d="M126 158 L166 172" fill="none" stroke="#ffd9b0" stroke-width="10" />
   </g>

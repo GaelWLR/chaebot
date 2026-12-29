@@ -100,7 +100,7 @@ test('serves the drawing of the viewers', async () => {
   assert.equal(response.headers.get('content-type'), 'image/svg+xml');
   const drawing = await response.text();
 
-  for (const id of ['avatar', 'face', 'weapon']) {
+  for (const id of ['arrow', 'avatar', 'axe', 'bow', 'face', 'spear', 'string', 'swoosh', 'sword', 'weapon']) {
     assert.ok(drawing.includes(`id="${id}"`), id);
   }
 });
