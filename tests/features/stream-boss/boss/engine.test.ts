@@ -76,7 +76,7 @@ test('the live cooldown is shared once the accounts are linked', () => {
   assert.equal(linked.engine.attack(discord).status, 'cooldown');
 });
 
-test('offline, each platform gives one charged attack a day, whatever the boss', () => {
+test('offline, each platform gives one charged attack a day', () => {
   const { clock, engine } = createGame();
 
   engine.start({ startedBy });
@@ -86,11 +86,26 @@ test('offline, each platform gives one charged attack a day, whatever the boss',
   assert.ok(first.status === 'attacked');
   assert.equal(first.attack.damage, 12);
   assert.equal(engine.attack(discord).status, 'attacked');
-  engine.cancel();
-  engine.start({ startedBy });
   assert.deepEqual(engine.attack(twitch), { availableAt: new Date('2026-12-28T23:00:00Z'), status: 'cooldown' });
   clock.now = new Date('2026-12-28T23:00:00Z');
   assert.equal(engine.attack(twitch).status, 'attacked');
+});
+
+test('a new fight gives everyone their attack back', () => {
+  for (const phase of ['live', 'offline'] as const) {
+    const { engine } = createGame();
+
+    engine.setPhase(phase);
+    engine.start({ startedBy });
+    engine.attack(discord);
+    engine.attack(twitch);
+    assert.equal(engine.attack(twitch).status, 'cooldown');
+    engine.cancel();
+    engine.start({ startedBy });
+    assert.equal(engine.attack(discord).status, 'attacked');
+    assert.equal(engine.attack(twitch).status, 'attacked');
+    assert.equal(engine.attack(twitch).status, 'cooldown');
+  }
 });
 
 test('a live attack does not use the attack of the day', () => {
