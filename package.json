@@ -1,5 +1,5 @@
 {
-  "name": "rpg_bot",
+  "name": "twicord-rpg-bot",
   "version": "1.0.0",
   "description": "A bot to play RPG on discord with my friends.",
   "author": "Gaël Weiler",
@@ -12,9 +12,15 @@
     "dev": "nodemon src/index.ts",
     "format": "prettier \"src/**/*.ts\" --write",
     "lint": "eslint \"src/**/*.ts\" --quiet",
-    "start": "tsc && node dist/index.js"
+    "start": "tsc && node dist/index.js",
+    "test": "node --import tsx --test --test-force-exit --test-timeout=10000 \"tests/**/*.test.ts\"",
+    "twitch:auth": "tsx src/features/stream-boss/twitch/authorize.ts"
   },
   "dependencies": {
+    "@twurple/api": "^8.2.0",
+    "@twurple/api-call": "^8.2.0",
+    "@twurple/auth": "^8.2.0",
+    "@twurple/eventsub-ws": "^8.2.0",
     "discord.js": "^14.24.1",
     "dotenv": "^18.0.10",
     "i18next": "^27.2.17",

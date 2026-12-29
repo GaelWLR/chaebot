@@ -1,4 +1,4 @@
-# 🎲 RPG Bot
+# 🎲 Twicord RPG Bot
 
 A Discord bot for playing RPGs with friends, featuring dice rolling and utility commands.
 
@@ -39,7 +39,7 @@ A Discord bot for playing RPGs with friends, featuring dice rolling and utility 
 1. **Clone the project and install dependencies**
 ```bash
 git clone <repository-url>
-cd rpg_bot
+cd twicord-rpg-bot
 yarn install
 ```
 
@@ -71,19 +71,21 @@ server only needs Docker with the Compose plugin.
 
 ```bash
 # On the server, as root
-git clone https://github.com/GaelWLR/rpg_bot.git /srv/rpg-bot
+git clone https://github.com/GaelWLR/twicord-rpg-bot.git /srv/twicord-rpg-bot
 
 # On your computer: send the settings (DISCORD_TOKEN and PREFIX are both required)
-scp .env root@SERVER_IP:/srv/rpg-bot/.env
+scp .env root@SERVER_IP:/srv/twicord-rpg-bot/.env
 
 # On the server
-cd /srv/rpg-bot
+cd /srv/twicord-rpg-bot
 chmod 600 .env
 docker compose up -d --build
 ```
 
 - **Update:** `git pull && docker compose up -d --build`
 - **Logs:** `docker compose logs -f`
+- **Move from the former `rpg-bot` project:** run `docker compose down` in `/srv/rpg-bot` before starting this one. The
+  existing `rpg-bot_data` volume is reused.
 - **Restore existing data:** `docker compose cp ./data/. bot:/app/data`, then
   `docker compose exec -u root bot chown -R node:node /app/data`
 

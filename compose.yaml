@@ -1,9 +1,9 @@
-name: rpg-bot
+name: twicord-rpg-bot
 
 services:
   bot:
     build: .
-    image: rpg-bot
+    image: twicord-rpg-bot
     restart: unless-stopped
     init: true
     mem_limit: 256m
@@ -20,3 +20,4 @@ services:
 
 volumes:
   data:
+    name: rpg-bot_data
