@@ -67,8 +67,8 @@ yarn start
 ## 🐳 Deployment
 
 The bot runs in a container: the server only needs Docker with the Compose plugin. Discord and Twitch only use outgoing
-connections. The page of the boss game is published on `127.0.0.1` only, so OBS needs a reverse proxy or an SSH tunnel to
-reach it.
+connections. The page of the boss game is only reachable from the server itself and from the `web` Docker network, where a
+reverse proxy finds it at `chaebot:3000`. Create this network once if it does not exist: `docker network create web`.
 
 ```bash
 # On the server, as root
@@ -102,7 +102,15 @@ docker compose up -d --build
    docker compose restart bot
    ```
 
-3. Add `https://YOUR_DOMAIN/overlay?token=OVERLAY_TOKEN` as a browser source in OBS. Without a domain, open a tunnel with
+3. Point a domain to the bot. With Caddy in a container of the `web` network:
+
+   ```caddyfile
+   boss.example.com {
+   	reverse_proxy chaebot:3000
+   }
+   ```
+
+4. Add `https://YOUR_DOMAIN/overlay?token=OVERLAY_TOKEN` as a browser source in OBS. Without a domain, open a tunnel with
    `ssh -N -L 3000:127.0.0.1:3000 root@SERVER_IP` and use `http://localhost:3000` instead.
 
 Game lists, languages, fights and Twitch tokens are kept in the `rpg-bot_data` volume. Never run two instances with the
