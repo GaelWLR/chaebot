@@ -97,7 +97,7 @@ export class BossEngine {
       }
 
       const linked = this.links.findLinked(player);
-      const availableAt = this.getAvailableAt(player, linked, now);
+      const availableAt = this.getAvailableAt(boss.id, player, linked, now);
 
       if (availableAt) {
         return { availableAt, status: 'cooldown' };
@@ -296,16 +296,16 @@ export class BossEngine {
     }
   }
 
-  private getAvailableAt(player: Identity, linked: Identity | null, now: Date): Date | null {
+  private getAvailableAt(bossId: number, player: Identity, linked: Identity | null, now: Date): Date | null {
     if (this.phase === 'offline') {
-      const last = this.bosses.findLastAttackDate(player, 'offline');
+      const last = this.bosses.findLastAttackDate(bossId, player, 'offline');
 
       return last && parisDay(last) === parisDay(now) ? nextParisDay(now) : null;
     }
 
     const last = Math.max(
       ...[player, linked].map(
-        (identity) => (identity && this.bosses.findLastAttackDate(identity, 'live'))?.getTime() ?? -Infinity,
+        (identity) => (identity && this.bosses.findLastAttackDate(bossId, identity, 'live'))?.getTime() ?? -Infinity,
       ),
     );
     const availableAt = last + RULES.liveCooldownMs;

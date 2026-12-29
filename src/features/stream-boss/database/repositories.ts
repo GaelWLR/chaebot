@@ -72,12 +72,13 @@ export class BossRepository {
     return (rows.all(bossId) as AttackRow[]).map((row) => ({ ...row, combo: Boolean(row.combo) }));
   }
 
-  public findLastAttackDate({ platform, userId }: Identity, phase: Phase): Date | null {
+  public findLastAttackDate(bossId: number, { platform, userId }: Identity, phase: Phase): Date | null {
     const row = this.database
       .prepare(
-        `SELECT MAX(created_at) AS createdAt FROM attacks WHERE platform = ? AND platform_user_id = ? AND phase = ?`,
+        `SELECT MAX(created_at) AS createdAt FROM attacks
+        WHERE boss_id = ? AND platform = ? AND platform_user_id = ? AND phase = ?`,
       )
-      .get(platform, userId, phase) as { createdAt: string | null };
+      .get(bossId, platform, userId, phase) as { createdAt: string | null };
 
     return row.createdAt ? new Date(row.createdAt) : null;
   }
