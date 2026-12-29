@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" stroke="#20141a" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+  <clipPath id="avatar-shape"><circle cx="110" cy="76" r="58" /></clipPath>
+  <path d="M74 134 Q24 176 34 244 L92 226 Z" fill="var(--tint, #4a90e2)" />
+  <path d="M88 220 V262 H106 M126 220 V262 H146" fill="none" stroke-width="17" />
+  <rect x="68" y="130" width="78" height="96" rx="26" fill="var(--tint, #4a90e2)" />
+  <path d="M70 192 H144" fill="none" />
+  <g id="face">
+    <circle cx="110" cy="82" r="50" fill="#ffd9b0" />
+    <path d="M58 82 Q54 22 110 22 Q166 22 162 72 Q110 56 58 82 Z" fill="var(--tint, #4a90e2)" />
+    <path d="M120 82 V92 M144 82 V92" fill="none" />
+    <path d="M124 110 Q134 116 144 108" fill="none" stroke-width="7" />
+  </g>
+  <g id="avatar" display="none">
+    <image x="52" y="18" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar-shape)" />
+    <circle cx="110" cy="76" r="58" fill="none" />
+  </g>
+  <g id="weapon">
+    <path d="M168 158 L214 70 L228 60 L228 78 L182 166 Z" fill="#e8eef2" />
+    <path d="M154 150 L190 170" fill="none" stroke="#20141a" stroke-width="15" />
+    <path d="M126 158 L166 172" fill="none" stroke-width="27" />
+    <path d="M126 158 L166 172" fill="none" stroke="#ffd9b0" stroke-width="10" />
+  </g>
+</svg>
