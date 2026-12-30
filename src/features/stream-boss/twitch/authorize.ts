@@ -6,7 +6,7 @@ import * as dotenv from 'dotenv';
 import { DATABASE_PATH, openDatabase } from '../database/database.js';
 import { SettingRepository, TokenRepository } from '../database/repositories.js';
 import { AccountRole, Accounts, SCOPES } from './accounts.js';
-import { hideSecrets } from './errors.js';
+import { hideSecrets } from '../../../core/utils/hideSecrets.js';
 
 dotenv.config();
 

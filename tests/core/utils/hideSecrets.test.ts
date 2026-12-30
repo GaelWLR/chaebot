@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inspect } from 'node:util';
 
-import { hideSecrets } from '../../../../src/features/stream-boss/twitch/errors.js';
+import { hideSecrets } from '../../../src/core/utils/hideSecrets.js';
 
 test('a Twitch error never shows the secrets of the request', () => {
   const url = 'token?client_secret=fake-client-secret&refresh_token=fake-refresh-token';
