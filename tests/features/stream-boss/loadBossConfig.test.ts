@@ -30,3 +30,7 @@ test('uses port 3000 by default', () => {
     status: 'enabled',
   });
 });
+
+test('stays disabled with the Twitch variables alone', () => {
+  assert.deepEqual(loadBossConfig({ TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 'hidden' }), { status: 'disabled' });
+});
