@@ -23,6 +23,10 @@ A Discord bot for playing RPGs with friends, featuring dice rolling and utility 
 - **Rand**: Randomly select an item from a list
 - **Insult**: Send a random insult to a mentioned user
 
+### 📣 Live Announcements
+- Post a message on Discord when Chaellyn or Galatea goes live on Twitch, with a link to watch and a role mention
+- One common message when they are live together
+
 ### 🌍 Internationalization
 - Multilingual support: Czech, German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Swedish
 - Default language: French
@@ -113,8 +117,28 @@ docker compose up -d --build
 4. Add `https://YOUR_DOMAIN/overlay?token=OVERLAY_TOKEN` as a browser source in OBS. Without a domain, open a tunnel with
    `ssh -N -L 3000:127.0.0.1:3000 root@SERVER_IP` and use `http://localhost:3000` instead.
 
-Game lists, languages, fights and Twitch tokens are kept in the `rpg-bot_data` volume. Never run two instances with the
-same token: both would answer every command.
+The boss game stays off while `OVERLAY_TOKEN` is empty, even with the Twitch client filled in for the announcements.
+
+### Announcements
+
+The bot checks every minute whether `chaellyn` or `galateafr` is live, and announces it in one Discord channel. A live
+counts as a duo when its title tags the other channel, such as `@galateafr`.
+
+1. Fill in `.env` with the Twitch application (`TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`, no Twitch authorization
+   needed) and the Discord IDs. The client ID and secret are in the Twitch developer console. To get the channel and role
+   IDs, enable the developer mode of Discord, then use "Copy ID" on each of them:
+   - `ANNOUNCEMENTS_CHANNEL_ID`: channel where the announcements are posted
+   - `ANNOUNCEMENTS_CHAELLYN_ROLE_ID`: role mentioned when Chaellyn is live
+   - `ANNOUNCEMENTS_GALATEA_ROLE_ID`: role mentioned when Galatea is live
+   - `ANNOUNCEMENTS_DUO_ROLE_ID`: role also mentioned when they are live together
+2. In the announcement channel, give the bot the permissions to view the channel, send messages and embed links. Also
+   give it the "Mention @everyone, @here, and All Roles" permission, or make the three roles mentionable: without either,
+   the message is posted but notifies nobody, and nothing is logged.
+3. Restart the bot with `docker compose up -d`.
+
+Game lists, languages, fights, announced lives and Twitch tokens are kept in the `rpg-bot_data` volume. Never run two
+instances with the same token: both would answer every command, and lives could be announced twice. On a development
+computer, leave the `ANNOUNCEMENTS_` variables empty.
 
 ## 📖 Usage Examples
 
@@ -190,6 +214,7 @@ The bot uses a prefix-based command architecture (not slash commands). The code 
 - `src/features/rpg/`: dice rolls
 - `src/features/legacy/`: random games, `insult` and `rand`
 - `src/features/stream-boss/`: boss game for Twitch, with its overlay
+- `src/features/announcements/`: Twitch live announcements on Discord
 
 A feature can use `core`, never another feature.
 

@@ -5,7 +5,7 @@ import { EventSubWsListener } from '@twurple/eventsub-ws';
 
 import type { TokenRepository } from '../database/repositories.js';
 import type { TwitchApi } from './connect.js';
-import { hideSecrets } from './errors.js';
+import { hideSecrets } from '../../../core/utils/hideSecrets.js';
 
 const LOGGER = { minLevel: 'critical' } as const;
 const RETRY_MS = 60_000;

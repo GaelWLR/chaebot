@@ -16,12 +16,11 @@ export type BossConfigResult =
  * Read the settings of the boss game, which is optional
  */
 export function loadBossConfig(env: NodeJS.ProcessEnv): BossConfigResult {
-  const missing = REQUIRED.filter((name) => !env[name]);
-
-  if (missing.length === REQUIRED.length) {
+  if (!env.OVERLAY_TOKEN) {
     return { status: 'disabled' };
   }
 
+  const missing = REQUIRED.filter((name) => !env[name]);
   const overlayPort = Number(env.OVERLAY_PORT || DEFAULT_PORT);
   const problems = missing.map((name) => `${name} is missing`);
 
